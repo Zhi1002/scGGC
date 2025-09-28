@@ -259,38 +259,14 @@ if __name__ == "__main__":
     Z_df = pd.DataFrame(embeddings, index=gene_expression_df.index,
                         columns=[f"dim{i}" for i in range(embeddings.shape[1])])
 
-    def plot_clusters(features, labels, title, save_path):
-        scaler = StandardScaler()
-        features = scaler.fit_transform(features)
-        tsne = TSNE(n_components=2, random_state=42)
-        tsne_results = tsne.fit_transform(features)
-        tsne_df = pd.DataFrame({
-            'tsne_dim1': tsne_results[:, 0],
-            'tsne_dim2': tsne_results[:, 1],
-            'label': labels
-        }, index=gene_expression_df.index)
-        tsne_df.to_csv(tsne_csv_path)
-        plt.figure(figsize=(12, 8))
-        sns.scatterplot(x='tsne_dim1', y='tsne_dim2', hue='label', palette='nipy_spectral', data=tsne_df, legend='full',
-                        alpha=0.8, s=35)
-        plt.title(title)
-        plt.savefig(save_path)
-        plt.show()
-
 
     tsne_csv_path = 'E:/data/EMATB7678/ceshi/gantsne1.csv'
     tsne_plot_path = 'E:/data/EMATB7678/ceshi/gan1.png'
     ari = adjusted_rand_score(all_true_labels, predicted_labels)
-    import matplotlib
-
-    matplotlib.use('TkAgg')  
-    import matplotlib.pyplot as plt
-
-    plot_clusters(Z_df.values, predicted_labels, title=f"t-SNE Visualization of Cells (ARI={ari:.4f})",
-                  save_path=tsne_plot_path)
 
     print(f"Adjusted Rand Index (vs. real clusters): {ari:.4f}")
     cell_names = gene_expression_df.T.columns.tolist()
     cluster_labels_df = pd.DataFrame(predicted_labels, index=cell_names, columns=['Cluster'])
     cluster_labels_df.index.name = "CellName"
     cluster_labels_df.to_csv('E:/data/EMATB7678/ceshi/scGGCGan1.csv')
+
